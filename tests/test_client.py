@@ -43,10 +43,11 @@ def test_client() -> None:
         client._upload_boundary_file(os.path.join(test_resources_path, "test_too_big_site.geojson"))
 
     # test site submission succeeds
+    # the control must be a different area: the primary is cut out of it, so the same file would leave nothing
     reporting_unit = client.submit_site(
         label="site 1",
         boundary_path=os.path.join(test_resources_path, "test_small_site.geojson"),
-        control_boundary_path=os.path.join(test_resources_path, "test_small_site.geojson"),
+        control_boundary_path=os.path.join(test_resources_path, "test_small_site2.geojson"),
         description="test description",
         tags=['test'],
         dryrun=True,
@@ -55,6 +56,18 @@ def test_client() -> None:
         period_change_end_year=2023
     )
     assert reporting_unit.get('reportingUnitId') is not None
+
+
+def test_control_boundary_excludes_primary():
+    # requires CHLORIS_REFRESH_TOKEN env variable to be set, makes real calls to AWS
+    client = ChlorisAppClient(TEST_ORGANIZATION_ID, api_endpoint=TEST_API)
+    site_file = os.path.join(test_resources_path, "test_small_site.geojson")
+
+    primary_path = client._upload_boundary_file(site_file)
+    # the control is fully covered by the primary, so cutting the primary out leaves nothing.
+    # if the API ignored the exclude layer, this upload would succeed.
+    with pytest.raises(ValueError, match="exclude area"):
+        client._upload_boundary_file(site_file, exclude_geometry_path=primary_path)
 
 
 def test_list_active_sites():
