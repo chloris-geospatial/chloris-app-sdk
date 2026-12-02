@@ -339,7 +339,7 @@ class ChlorisAppClient:
                     "organizationId": self.organization_id,
                     "uploadId": upload_id,
                     "uploadPath": geojson_path,
-                    "excludeGeometryPath": exclude_geometry_path,
+                    "excludeGeojsonPath": exclude_geometry_path,
                     **kwargs
                 }
             ),
@@ -429,7 +429,7 @@ class ChlorisAppClient:
                     "organizationId": self.organization_id,
                     "uploadId": upload_id,
                     "uploadPath": f"s3://{self._aws_resources['awsUserFilesS3Bucket']}/{upload_key}",
-                    "excludeGeometryPath": exclude_geometry_path,
+                    "excludeGeojsonPath": exclude_geometry_path,
                     **kwargs,
                 }
             ),
